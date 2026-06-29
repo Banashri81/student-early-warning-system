@@ -11,7 +11,7 @@ import streamlit as st
 
 @st.cache_data
 def load_data():
-    df = pd.read_csv(r"C:\Users\HP\OneDrive\Desktop\student-mat.csv", sep=",")
+    df = pd.read_csv(r"student-mat.csv", sep=",")
     return df
 
 
