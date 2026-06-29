@@ -8,21 +8,13 @@ from sklearn.metrics import classification_report
 from sklearn.preprocessing import LabelEncoder
 import streamlit as st
 
-# ─────────────────────────────────────────
-# LOAD DATA
-# Your file uses comma separator
-# ─────────────────────────────────────────
+
 @st.cache_data
 def load_data():
     df = pd.read_csv(r"C:\Users\HP\OneDrive\Desktop\student-mat.csv", sep=",")
     return df
 
-# ─────────────────────────────────────────
-# PREPARE DATA
-# Convert text columns to numbers
-# G4 is total score (G1+G2+G3 combined = max 60)
-# At risk = G4 < 24 (below 40% total)
-# ─────────────────────────────────────────
+
 def prepare_data(df):
     df = df.copy()
     le = LabelEncoder()
@@ -41,10 +33,7 @@ def prepare_data(df):
     df["at_risk"] = (df["G4"] < 24).astype(int)
     return df
 
-# ─────────────────────────────────────────
-# TRAIN MODEL
-# Uses all relevant features from YOUR dataset
-# ─────────────────────────────────────────
+
 def train_model(df):
     features = ["age", "studytime", "failures", "absences",
                 "health", "famrel", "freetime", "goout",
@@ -67,10 +56,7 @@ def train_model(df):
 
     return model, features, report, X_test, y_test
 
-# ─────────────────────────────────────────
-# FEATURE IMPORTANCE
-# Shows WHY student is at risk
-# ─────────────────────────────────────────
+
 def get_feature_importance(model, features):
     importance = pd.DataFrame({
         "Feature": features,
@@ -78,9 +64,7 @@ def get_feature_importance(model, features):
     }).sort_values("Importance", ascending=False)
     return importance
 
-# ─────────────────────────────────────────
-# MAIN DASHBOARD
-# ─────────────────────────────────────────
+
 def main():
     st.set_page_config(page_title="Student Early Warning System",
                        page_icon="🎓", layout="wide")
@@ -91,7 +75,7 @@ def main():
     df = load_data()
     df = prepare_data(df)
 
-    # ── Overview Metrics ──
+    
     col1, col2, col3, col4 = st.columns(4)
     col1.metric("Total Students", len(df))
     col2.metric("At Risk", int(df["at_risk"].sum()))
@@ -100,14 +84,14 @@ def main():
 
     st.divider()
 
-    # ── Raw Data ──
+   
     st.subheader("📊 Raw Dataset")
     st.dataframe(df[["school", "sex", "age", "failures", "absences",
                       "studytime", "G1", "G2", "G3", "G4", "at_risk"]].head(10))
 
     st.divider()
 
-    # ── Two Charts Side by Side ──
+   
     left, right = st.columns(2)
 
     with left:
@@ -136,7 +120,7 @@ def main():
 
     st.divider()
 
-    # ── Grade Trend ──
+    
     st.subheader("📉 Grade Trend G1 → G2 → G3")
     st.write("How grades change across 3 periods:")
     fig5, ax5 = plt.subplots(figsize=(10, 4))
@@ -156,14 +140,14 @@ def main():
 
     st.divider()
 
-    # ── Model Training ──
+    
     st.subheader("🤖 Model Training Results")
     model, features, report, X_test, y_test = train_model(df)
     st.text(report)
 
     st.divider()
 
-    # ── Feature Importance ──
+    
     st.subheader("🔍 Why Are Students Failing?")
     importance = get_feature_importance(model, features)
     fig3, ax3 = plt.subplots(figsize=(8, 5))
@@ -176,7 +160,7 @@ def main():
 
     st.divider()
 
-    # ── Correlation Heatmap ──
+    
     st.subheader("🔥 Correlation Heatmap")
     numeric_df = df[["age", "studytime", "failures", "absences",
                      "G1", "G2", "G3", "G4", "health", "goout", "Dalc"]].copy()
@@ -188,7 +172,7 @@ def main():
 
     st.divider()
 
-    # ── Predict Single Student ──
+    
     st.subheader("🔮 Predict a Student's Risk")
     st.write("Enter student details below and click predict:")
 
@@ -220,7 +204,7 @@ def main():
 
     if st.button("🔍 Predict Risk", use_container_width=True):
 
-        # ✅ Using DataFrame with column names — fixes the warning!
+        
         input_data = pd.DataFrame([[age, studytime, failures,
                                     absences, health, famrel,
                                     freetime, goout, Dalc, Walc,
@@ -235,7 +219,7 @@ def main():
         prediction  = model.predict(input_data)[0]
         probability = model.predict_proba(input_data)[0]
 
-        # Show predicted G4 range
+       
         predicted_g4 = G1 + G2 + G3
 
         st.divider()
